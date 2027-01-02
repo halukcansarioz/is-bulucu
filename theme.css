@@ -38,11 +38,11 @@ body #toastContainer > *{border-radius:14px}
   body header > div:last-child > div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px}
   body header .nav-tab{flex-direction:column;justify-content:flex-start;gap:3px;padding:6px 2px;border-radius:14px;font-size:10.5px;line-height:1.2;white-space:normal;text-align:center}
   body main,body main[class]{padding-bottom:104px}
-  body #kpiBar{gap:.6rem}
-  body #kpiBar > div{padding:.8rem}
-  body #kpiBar > div > div:last-child{width:2rem;height:2rem}
-  body #quickChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-  body #quickChips .chip-btn{flex:none}
+  body #kpiBar{display:flex;overflow-x:auto;gap:.6rem;scrollbar-width:none;margin-bottom:.9rem}
+  body #kpiBar > div{flex:0 0 9.5rem;padding:.75rem}
+  body #kpiBar > div > div:last-child{display:none}
+  body header > div:first-child > div:last-child{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
+  body header > div:first-child > div:last-child > button{flex:none}
   body #toastContainer{left:12px;right:12px;bottom:92px}
   body #tab-prep > div > *{min-width:0;overflow-wrap:anywhere}
   body #tab-prep > div{grid-template-columns:minmax(0,1fr)}
@@ -55,3 +55,34 @@ body #toastContainer > *{border-radius:14px}
 
 body main a.bg-slate-900{background:linear-gradient(120deg,var(--accent),var(--accent-2))}
 body main a.bg-slate-900:hover{filter:brightness(1.1)}
+
+/* Özet kartları tek sıra */
+@media (min-width:1024px){body #kpiBar{grid-template-columns:repeat(5,minmax(0,1fr))}}
+body #kpiBar p.text-xs{line-height:1.3}
+
+/* Arama ve katlanır filtreler */
+body .search-row{display:grid;gap:.6rem}
+@media (min-width:640px){body .search-row{grid-template-columns:minmax(0,1fr) 16rem}}
+body main #filterSearch{min-height:46px;font-size:.95rem}
+body main #filterSort{min-height:46px}
+body .filter-panel{margin-top:.75rem}
+body .filter-panel > summary{display:inline-flex;align-items:center;gap:.4rem;list-style:none;cursor:pointer;padding:.45rem .9rem;border:1px solid var(--line);border-radius:999px;font-size:.8rem;font-weight:700;background:#fff}
+body .filter-panel > summary::-webkit-details-marker{display:none}
+body .filter-panel[open] > summary{border-color:var(--accent);color:var(--accent)}
+body #filterCount{min-width:1.25rem;padding:0 .35rem;border-radius:999px;background:var(--accent);color:#fff;text-align:center;font-size:.7rem}
+body #quickChips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+body #quickChips .chip-btn{flex:none}
+
+/* İlan kartları */
+body .job-card{display:flex;flex-direction:column;gap:.75rem;padding:1.1rem}
+body .job-head{display:flex;gap:.85rem;align-items:center;min-width:0}
+body .job-avatar{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.15rem;background:hsl(var(--hue) 70% 93%);color:hsl(var(--hue) 55% 32%)}
+body .job-title{font-size:1.05rem;font-weight:700;line-height:1.35;letter-spacing:-.01em;overflow-wrap:anywhere}
+body .job-meta{font-size:.8rem;color:#4b5563;margin-top:.15rem;overflow-wrap:anywhere}
+body .job-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;border-top:1px solid var(--line);padding-top:.75rem}
+body .job-actions .job-apply{min-height:38px;padding:0 1.2rem;border-radius:12px}
+body .job-actions > button,body .job-actions > select{min-height:38px}
+body .job-more{margin-left:auto}
+body .job-more > summary{cursor:pointer;font-size:.75rem;font-weight:700;color:#4b5563;padding:.6rem .25rem}
+body .job-more[open]{flex-basis:100%;margin-left:0}
+body .job-more-list{display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.25rem}
