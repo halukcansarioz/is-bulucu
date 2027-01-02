@@ -141,11 +141,22 @@
     <!-- SEKME 1: İLAN RADARI -->
     <section id="tab-radar" class="tab-panel">
       <div class="bg-white border border-slate-200 rounded-xl p-4 mb-4 shadow-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div class="lg:col-span-2 relative">
+        <div class="search-row">
+          <div class="relative">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="filterSearch" type="text" placeholder="Pozisyon, şirket veya şehir ara..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
           </div>
+          <select id="filterSort" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20">
+            <option value="score">Skora Göre (Yüksek)</option>
+            <option value="date">Tarihe Göre (Yeni)</option>
+            <option value="company">Şirkete Göre (A-Z)</option>
+            <option value="profile">Profil Uyumuna Göre</option>
+            <option value="fit">Türkiye + Vize + Profil Uyumuna Göre</option>
+          </select>
+        </div>
+        <details id="filterPanel" class="filter-panel">
+          <summary><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Filtreler<span id="filterCount" hidden></span></summary>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-3">
           <select id="filterCategory" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20">
             <option value="">Tüm Kaynaklar</option>
             <option value="savunma">Savunma &amp; Büyük Şirketler</option>
@@ -163,15 +174,6 @@
             <option value="kabul">Kabul</option>
             <option value="red">Red</option>
           </select>
-          <select id="filterSort" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20">
-            <option value="score">Skora Göre (Yüksek)</option>
-            <option value="date">Tarihe Göre (Yeni)</option>
-            <option value="company">Şirkete Göre (A-Z)</option>
-            <option value="profile">Profil Uyumuna Göre</option>
-            <option value="fit">Türkiye + Vize + Profil Uyumuna Göre</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 mt-3">
           <select id="jfCity" aria-label="Şehir" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm şehirler</option></select>
           <select id="jfCompany" aria-label="Şirket" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm şirketler</option></select>
           <select id="jfLevel" aria-label="Düzey" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"><option value="">Tüm düzeyler</option><option value="staj">Staj</option><option value="yeni">Yeni mezun / Junior</option><option value="kidemli">Kıdemli / Yönetici</option><option value="teknisyen">Teknisyen / Operatör</option><option value="diger">Diğer</option></select>
@@ -184,6 +186,7 @@
         <div class="flex flex-wrap items-center gap-2 mt-2">
           <button type="button" id="jfClear" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold cursor-pointer">Filtreleri temizle</button>
         </div>
+        </details>
         <div class="mt-3 flex flex-wrap items-center gap-1.5" id="quickChips">
           <button type="button" data-chip="all" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white cursor-pointer">Tümü</button>
           <button type="button" data-chip="high" class="chip-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Yüksek Eşleşme (60+)</button>
@@ -1349,6 +1352,10 @@
     }
 
     function getFilteredJobs() {
+      const activeFilters = [...document.querySelectorAll('#filterPanel select')].filter(el => el.value).length;
+      const countBadge = document.getElementById('filterCount');
+      countBadge.textContent = activeFilters;
+      countBadge.hidden = !activeFilters;
       const q = document.getElementById('filterSearch').value.trim().toLowerCase();
       const cat = document.getElementById('filterCategory').value;
       const st = document.getElementById('filterStatus').value;
@@ -1468,9 +1475,16 @@
           ? `<p class="text-[11px] text-slate-500 mt-1.5"><strong>Diğer kaynaklar:</strong> ${alternativeSourceLinks.map(link => `<a class="underline underline-offset-2 hover:text-slate-900" href="${escapeHtml(safeHttpUrl(link.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.source || 'Alternatif kaynak')}</a>`).join(' · ')}</p>`
           : '';
         return `
-          <article class="card-hover bg-white border border-slate-200 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <article class="job-card card-hover bg-white border border-slate-200 rounded-xl">
+            <div class="job-head">
+              <span class="job-avatar" aria-hidden="true" style="--hue:${[...String(j.company)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)}">${escapeHtml(String(j.company || '?').trim().charAt(0).toLocaleUpperCase('tr-TR'))}</span>
+              <div class="min-w-0">
+                <h3 class="job-title">${escapeHtml(j.title)}</h3>
+                <p class="job-meta">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</p>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${scoreBadgeClass(j._score)}">${isCareerPortal ? 'Portal bağlantısı' : j._score + ' Puan'}</span>
                 ${j._profileMatch.score !== null ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">Profil uyumu %${j._profileMatch.score}</span>` : ''}
                 ${priorityVerification ? '<span title="60+ eşleşme puanı var; Türkiye konumu veya vize/çalışma izni koşullarından en az biri doğrulanmalı." class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Öncelikli doğrulama</span>' : ''}
@@ -1481,8 +1495,6 @@
                 ${availabilityBadge(j)}
                 ${j.date ? `<span class="text-[11px] text-slate-400">${escapeHtml(j.date)}</span>` : ''}
               </div>
-              <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(j.title)}</h3>
-              <p class="text-xs text-slate-600 mt-0.5 font-medium">${escapeHtml(j.company)} · ${escapeHtml(j.location)} · ${escapeHtml(j.source)}</p>
               ${sourceLinksHtml}
               ${j.summary ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2">${escapeHtml(j.summary)}</p>` : ''}
               ${nextStep && nextStep.priority < 5 ? `<div class="mt-2 rounded-lg border px-3 py-2 ${nextStepTone}"><p class="text-[11px] font-bold">Önerilen sonraki adım: ${escapeHtml(nextStep.label)}</p><p class="text-[11px] mt-0.5 opacity-90">${escapeHtml(nextStep.detail)}</p></div>` : ''}
@@ -1494,10 +1506,18 @@
               ${milestones.applicationDate || milestones.interviewDate || milestones.offerDate ? `<p class="text-[11px] text-slate-500 mt-1.5">${milestones.applicationDate ? 'Başvuru: ' + escapeHtml(formatHistoryDate(milestones.applicationDate)) : ''}${milestones.interviewDate ? (milestones.applicationDate ? ' · ' : '') + 'Mülakat: ' + escapeHtml(formatHistoryDate(milestones.interviewDate)) : ''}${milestones.offerDate ? ((milestones.applicationDate || milestones.interviewDate) ? ' · ' : '') + 'Teklif: ' + escapeHtml(formatHistoryDate(milestones.offerDate)) : ''}</p>` : ''}
               ${milestones.resultNote ? `<p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-md px-2.5 py-1 mt-2 inline-block"><strong>Sonuç:</strong> ${escapeHtml(milestones.resultNote)}</p>` : ''}
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="job-actions">
+              <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="job-apply rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                <span>${isCareerPortal ? 'Portalı Aç' : 'Başvur'}</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+              <button type="button" data-jf-fav="${escapeHtml(j.id)}" class="px-2.5 py-1.5 rounded-lg border border-amber-200 text-xs font-medium text-amber-700 cursor-pointer">${window.JobFilters?.isFavorite(j.id) ? '★ Favoride' : '☆ Favori'}</button>
               <select data-status-id="${escapeHtml(j.id)}" class="status-select px-2.5 py-1.5 text-xs font-medium border border-slate-300 rounded-lg bg-white cursor-pointer">
                 ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${j.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
               </select>
+              <details class="job-more">
+                <summary>Diğer işlemler</summary>
+                <div class="job-more-list">
               <button data-cover-id="${escapeHtml(j.id)}" class="btn-cover px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1 cursor-pointer" title="Ön Yazı Hazırla">
                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                 Ön Yazı
@@ -1517,12 +1537,9 @@
               <button data-del-id="${escapeHtml(j.id)}" class="btn-del px-2 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs text-slate-400 inline-flex items-center cursor-pointer" title="İlanı Kaldır">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
-              <button type="button" data-jf-fav="${escapeHtml(j.id)}" class="px-2.5 py-1.5 rounded-lg border border-amber-200 text-xs font-medium text-amber-700 cursor-pointer">${window.JobFilters?.isFavorite(j.id) ? '★ Favoride' : '☆ Favori'}</button>
               <button type="button" data-jf-hide="${escapeHtml(j.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-500 cursor-pointer">${window.JobFilters?.isHidden(j.id) ? 'Geri getir' : 'İlgilenmiyorum'}</button>
-              <a href="${escapeHtml(safeHttpUrl(j.url))}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-                <span>${isCareerPortal ? 'Portalı Aç' : 'Başvur'}</span>
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-              </a>
+                </div>
+              </details>
             </div>
           </article>
         `;
